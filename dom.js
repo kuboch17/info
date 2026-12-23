@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js'
-import {levels,rise} from './model.js?v=7'
+import {levels,rise,connections} from './model.js?v=8'
 
 const $=s=>document.querySelector(s)
 const viewer=$('#viewer'),labels=$('#labels'),notice=$('#notice')
@@ -24,16 +24,17 @@ Object.assign(sun.shadow.camera,{left:-510,right:510,top:510,bottom:-510,near:50
 sun.shadow.mapSize.set(1024,1024)
 sun.shadow.normalBias=1.1
 sun.shadow.bias=-.0003
-scene.add(sun.target,sun,new T.HemisphereLight(0xfff9ea,0xdeddee,1.66),...levels)
-const bounds=levels.map(group=>new T.Box3().setFromObject(group))
+scene.add(sun.target,sun,new T.HemisphereLight(0xfff9ea,0xdeddee,1.66),...levels,...connections)
+const objects=[...levels,...connections]
+const bounds=objects.map(group=>new T.Box3().setFromObject(group))
 let floor=4,yaw,pitch,zoom,panX,panY,frame,anchors=[]
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
 function schedule(){
  if(!frame)frame=requestAnimationFrame(render)
 }
 function reset(){
- yaw=floor===4?.2:.24
- pitch=floor===4?.18:.46
+ yaw=floor===4?-.16:-.22
+ pitch=floor===4?.16:.68
  zoom=1;panX=panY=0
  schedule()
 }
@@ -69,6 +70,17 @@ function select(i){
    anchors.push({el,pos})
   })
  })
+ connections.forEach((g,j)=>{
+  g.position.y=rise*j
+  g.visible=overview||j<=i
+  for(const mesh of g.children){
+   const muted=!overview&&j<i-1
+   mesh.material.transparent=muted
+   mesh.material.opacity=muted?.2:1
+   mesh.castShadow=!muted
+   mesh.material.needsUpdate=true
+  }
+ })
  for(const b of document.querySelectorAll('[data-floor]'))b.setAttribute('aria-pressed',+b.dataset.floor===i)
  $('#names').disabled=i===2
  labels.hidden=i!==2&&$('#names').getAttribute('aria-pressed')==='false'
@@ -89,7 +101,7 @@ function render(){
  camera.lookAt(center)
  camera.updateMatrixWorld()
  const box=new T.Box3()
- levels.forEach((g,j)=>{
+ objects.forEach((g,j)=>{
   if(g.visible)box.union(bounds[j].clone().translate(g.position).applyMatrix4(camera.matrixWorldInverse))
  })
  const size=box.getSize(new T.Vector3()),mid=box.getCenter(new T.Vector3())
@@ -128,8 +140,11 @@ const ray=new T.Raycaster()
 function pick(e){
  const rect=viewer.getBoundingClientRect()
  ray.setFromCamera(new T.Vector2((e.clientX-rect.left)*2/rect.width-1,1-(e.clientY-rect.top)*2/rect.height),camera)
- const [hit]=ray.intersectObjects(levels,true)
- if(hit)select(Math.min(3,levels.indexOf(hit.object.parent)))
+ const [hit]=ray.intersectObjects(objects,true)
+ if(hit){
+  const group=hit.object.parent
+  select(connections.includes(group)?connections.indexOf(group)+1:Math.min(3,levels.indexOf(group)))
+ }
 }
 function pair(){
  const [a,b]=[...points.values()]
