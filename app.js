@@ -1,4 +1,4 @@
-import { paint, spin } from './wheel.js'
+import { paint, spin, seatAngle } from './wheel.js?v=3'
 
 const endpoint='https://udduchhkepnpqkktpvmd.supabase.co/rest/v1/rpc/roulette'
 const apikey='sb_publishable_8A93y0E7hiDPm4NtLO6PKw_pVW4Il5a'
@@ -93,21 +93,24 @@ function form(){
  }
 }
 function render(){
- const {players:a,order,result,start}=state
+ const {players:a,result,start}=state
  const me=a.findIndex(p=>p.id===uid)
  $('#count span').textContent=a.length
  $('#table').classList.toggle('busy',!!a.length)
  $('#table').classList.toggle('full',a.length>14)
+ const t=result?Math.max(0,now()-start):0
+ const spinning=result&&t<6200
+ const labels=a.map((p,i)=>result&&!spinning?a[result[i]].costume:p.costume)
  $('#seats').innerHTML=a.map((p,i)=>{
- const angle=(i+.5)*Math.PI*2/a.length,r=a.length>14&&i%2?49:44
- return `<div class="seat" style="left:${50+r*Math.sin(angle)}%;top:${50-r*Math.cos(angle)}%">${p.name}</div>`
+ const angle=seatAngle(i,a.length)*Math.PI/180,r=a.length>14&&i%2?49:44
+ return `<div class="seat" style="left:${50+r*Math.sin(angle)}%;top:${50-r*Math.cos(angle)}%"><span>${p.name}</span>${spinning?"":"<small>"+labels[i]+"</small>"}</div>`
  }).join('')
- paint(order.map(i=>a[i].costume))
+ paint(labels)
  if(modal.open)show(mode)
  if(result){
  note.textContent=''
- const t=Math.max(0,now()-start)
- if(t<6200){modal.close();panel.innerHTML='<strong>Losujem…</strong>';spin(t);setTimeout(render,6250-t);return}
+
+ if(spinning){modal.close();panel.innerHTML='<strong>Losujem…</strong>';spin(t);setTimeout(render,6250-t);return}
  panel.innerHTML=(me>=0?'Tvoj kostým<strong>'+a[result[me]].costume+'</strong>':'')+'<button class="primary" id="results">Výsledky'+icon+'</button>'
  $('#results').onclick=()=>show('Výsledky')
  return

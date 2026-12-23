@@ -1,4 +1,3 @@
-const numbers=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26]
 const circle=(r,f,s='none',w=1)=>`<circle r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>`<g transform="rotate(${i*360/n})">${fn(i)}</g>`).join('')
 const gradient=(id,colors,radial=false)=>{
@@ -20,17 +19,26 @@ function sector(r,d){
  const a=d*Math.PI/360,x=r*Math.sin(a),y=-r*Math.cos(a)
  return `M0 0L${-x} ${y}A${r} ${r} 0 0 1 ${x} ${y}Z`
 }
-const face=repeat(37,i=>`<path d="${sector(246,360/37)}" fill="${i===0?'#008152':i%2?'#bc2428':'#101717'}" stroke="#e0b469" stroke-width="1.35"/><text y="-211" font-size="26">${numbers[i]}</text><path d="M0 -201v27" stroke="#0005" stroke-width="23"/>`)+circle(202,'none',gold,3)+circle(175,'url(#cone)',gold,5)
+
 const hub=circle(72,wood,gold,3)+circle(64,brass,dark,3)+circle(54,wood,gold,2)+circle(44,brass)+
  repeat(4,()=>'<rect x="-7" y="-89" width="14" height="74" rx="6" fill="url(#gold)" stroke="#482505"/><g transform="translate(0 -82)"><circle cy="3" r="15" fill="#13070288"/>'+circle(14,brass,dark)+'</g>')+circle(30,brass,dark,2)+circle(19,'url(#pearl)',gold,4)
+export const seatAngle=(i,n)=>n===1?0:(i+.5)*360/n
+const measure=document.createElement('canvas').getContext('2d')
+measure.font='bold 36px Georgia'
+function slice(label,i,n){
+ const angle=seatAngle(i,n)
+ const color=n%2&&i===n-1?'#096046':i%2?'#151d1d':'#a51e24'
+ const field=n===1?circle(246,color):`<path d="${sector(246,360/n)}" fill="${color}" stroke="#dcad5b" stroke-width="2"/>`
+ const size=Math.min(36,390/n,36*159/measure.measureText(label).width)
+ const flip=angle<=180
+ return `<g transform="rotate(${angle})">${field}<text transform="translate(0 -232) rotate(${flip?-90:90})" text-anchor="${flip?'end':'start'}" dominant-baseline="central" font-size="${size}">${label}</text></g>`
+}
+const empty=repeat(32,i=>`<path d="${sector(246,360/32)}" fill="${i%2?'#151d1d':'#a51e24'}" stroke="#dcad5b" stroke-width="2"/>`)+circle(175,'url(#cone)',gold,5)+
+ repeat(12,()=>'<path d="M0 -155l5 18-5 18-5-18z" fill="url(#gold)"/>')+circle(109,'none',gold,3)
 export function paint(costumes){
  const n=costumes.length
- const inner=n===1?circle(198,'#991e20',gold,2)+'<text y="-110" font-size="'+Math.min(32,430/costumes[0].length)+'">'+costumes[0]+'</text>':n?repeat(n,i=>{
- const label=costumes[i],size=Math.min(30,425/n,220/label.length)
- return `<path d="${sector(198,360/n)}" fill="${i%2?'#151d1d':'#9d1c21'}" stroke="#dcad5b"/><text transform="translate(0 -66) rotate(-90)" text-anchor="start" dominant-baseline="central" font-size="${size}">${label}</text>`
- })+circle(61,wood,gold,3):repeat(36,i=>`<path d="M0 -166v64" stroke="#f6b967" opacity="${i%2?.18:.08}"/>`)+
- circle(162,'none','#cf8c47',2)+circle(153,'none','#ecbd68',1)+repeat(12,()=>'<path d="M0 -148l4 14-4 14-4-14z" fill="url(#gold)"/>')+circle(112,'none',gold,3)+circle(106,'none','#ddad5b')
- document.querySelector('#wheel').innerHTML=`<svg viewBox="-325 -325 650 650" role="img" aria-label="Ruleta" fill="#fff5d8" text-anchor="middle" font-family="Georgia" font-weight="bold"><defs>${defs}</defs>${rim}<g id="disc">${face}${inner}<g transform="scale(${n?.6:1})">${hub}</g></g><g id="ball"><g transform="rotate(42) translate(0 -260)"><circle r="14" cy="5" fill="#0009"/>${circle(13,'url(#pearl)')}</g></g></svg>`
+ const inner=n?costumes.map((label,i)=>slice(label,i,n)).join('')+circle(61,wood,gold,3):empty
+ document.querySelector('#wheel').innerHTML=`<svg viewBox="-325 -325 650 650" role="img" aria-label="Ruleta" fill="#fff5d8" text-anchor="middle" font-family="Georgia" font-weight="bold"><defs>${defs}</defs>${rim}<g id="disc">${inner}<g transform="scale(${n?.6:1})">${hub}</g></g><g id="ball"><g transform="rotate(42) translate(0 -260)"><circle r="14" cy="5" fill="#0009"/>${circle(13,'url(#pearl)')}</g></g></svg>`
 }
 export function spin(elapsed){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
@@ -38,3 +46,4 @@ export function spin(elapsed){
  document.getElementById(id).animate([{transform:'rotate(0)'},{transform:'rotate('+degrees+'deg)'}],{duration:6200,delay:-elapsed,easing:'cubic-bezier(.15,.55,.18,1)',fill:'forwards'})
  }
 }
+

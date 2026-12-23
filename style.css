@@ -64,3 +64,6 @@ input,.primary{height:51px}.seat{font-size:11px}.seat:before{width:22px;height:1
 .full .seat:before{width:15px;height:12px}
 #draw{background:transparent;color:var(--gold);box-shadow:none;border:1px solid var(--edge)}
 #draw:enabled:hover{background:#ffffff12}
+.seat span,.seat small{display:block;overflow:hidden;text-overflow:ellipsis}
+.seat small{margin-top:2px;color:var(--gold);font-size:inherit}
+@media(max-width:760px){.seat{max-width:18%;font-size:11px}.seat small{font-size:10px}}
