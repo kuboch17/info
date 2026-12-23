@@ -4,6 +4,8 @@ import * as T from './vendor/three.module.min.js'
 const cube=new T.BoxGeometry(),round=new T.CylinderGeometry(.5,.5,1,20),ball=new T.SphereGeometry(.5,12,8)
 const surface=new T.MeshStandardMaterial({roughness:.82})
 const cream=0xffeed2, oak=0xb46a3c, dark=0x293639, gold=0xeaa846, white=0xfffbec, green=0x196053, red=0xb73735
+const roomScale=1.12
+const cutWall=cube.clone()
 let pieces,pins,offsetX=0,offsetZ=0,scale=1
 function shape(x,z,w,d,h,y,color,geo=cube,rz=0){
  x=x*scale+offsetX;z=z*scale+offsetZ;w*=scale;d*=scale
@@ -17,13 +19,15 @@ function batch(draw,index){
  draw()
  offsetX=offsetZ=0;scale=1
  const group=new T.Group()
+ group.scale.set(roomScale,1,roomScale)
  for(const [geo,list] of pieces){
   const mesh=new T.InstancedMesh(geo,surface.clone(),list.length)
   list.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,new T.Color(c))})
+  mesh.userData.cutWall=geo===cutWall
   mesh.castShadow=mesh.receiveShadow=true
   group.add(mesh)
  }
- group.userData.pins=pins.map(([x,y,z,label])=>({pos:new T.Vector3(x,y,z),label}))
+ group.userData.pins=pins.map(([x,y,z,label])=>({pos:new T.Vector3(x*roomScale,y,z*roomScale),label}))
  return group
 }
 
@@ -67,64 +71,65 @@ function floorPlate(i){
  shape(cx,cz,1,1,1,-16.5,0xd8a874,extrude(ring,16))
 }
 // Cutaway partitions. Leave the openings clear all the way to the floor.
-function partition(vertical,at,start,end,height=88,paint=cream){
+function partition(vertical,at,start,end,paint=cream){
  const length=end-start,mid=(start+end)/2
  if(length<=0)return
+ const geo=vertical||paint!==cream?cube:cutWall
  function strip(thickness,h,y,color){
-  shape(vertical?at:mid,vertical?mid:at,vertical?thickness:length,vertical?length:thickness,h,y,color)
+  shape(vertical?at:mid,vertical?mid:at,vertical?thickness:length,vertical?length:thickness,h,y,color,geo)
  }
- strip(12,height-4,0,paint)
- strip(14,4,height-4,white)
- strip(14,7,0,0x966345)
+ strip(12,wallH-11,7,paint)
+ strip(13,4,wallH-4,white)
+ strip(13,7,0,0x966345)
 }
-const across=(z,l,r,h,c)=>partition(false,z,l,r,h,c)
-const along=(x,z,b,h,c)=>partition(true,x,z,b,h,c)
+const across=(z,l,r,color)=>partition(false,z,l,r,color)
+const along=(x,z,b)=>partition(true,x,z,b)
 function cellarWalls(){
  const blue=0x33394c
- across(-318,-666,-266,wallH,blue)
- along(-660,-312,-12,wallH)
- along(-272,-312,-12,wallH)
- across(-18,-666,-444,56)
- across(-18,-352,-266,56)
- across(-280,-217,17,wallH,blue)
- across(-6,-266,-217,wallH,blue)
- across(-6,17,278,wallH,blue)
- along(-492,-12,166,66)
- along(272,0,166,68)
- across(160,-498,278,19)
+ across(-318,-666,-266,blue)
+ along(-660,-312,-12)
+ along(-272,-312,-12)
+ across(-18,-666,-444)
+ across(-18,-352,-266)
+ across(-280,-217,17,blue)
+ across(-6,-266,-217,blue)
+ across(-6,17,278,blue)
+ along(-492,-12,166)
+ along(272,0,166)
+ across(160,-498,278)
 }
 function rooms(i){
  if(i===1){
   // Small back-left room and karaoke; bar and dining share one open space.
-  across(-12,-454,-371,82)
-  across(-12,-290,-217,82)
-  across(-12,17,98,66)
-  across(-12,197,454,66)
+  across(-12,-454,-371)
+  across(-12,-290,-217)
+  across(-12,17,98)
+  across(-12,197,454)
  }
  if(i===2){
   // Side room, open hall, two front rooms and a connected L-shaped room.
-  across(-112,-454,-376,112)
-  across(-112,-296,-211,112)
-  along(-211,-274,-12,108)
-  along(-211,65,110,108)
-  across(110,-454,-148,96)
-  across(110,-61,34,96)
-  along(34,110,290,96)
-  across(110,34,146,96)
-  across(110,235,454,96)
-  across(-165,17,232,100)
-  along(232,-165,25,100)
-  along(232,99,110,100)
-  along(12,-274,-12,96)
+  across(-112,-454,-376)
+  across(-112,-296,-211)
+  along(-211,-274,-12)
+  along(-211,65,110)
+  across(110,-454,-148)
+  across(110,-61,34)
+  along(34,110,290)
+  across(110,34,146)
+  across(110,235,454)
+  across(-165,17,232)
+  along(232,-165,25)
+  along(232,99,110)
+  along(12,-274,-12)
  }
  if(i===3){
   // Loft room and rear room. Keep the circular landing open toward the table.
-  along(-80,-274,-51,116)
-  across(-51,-454,-236,96)
-  across(-51,-149,-80,96)
-  across(-165,-80,302,100)
-  across(-165,390,454,100)
-  across(-51,-80,9,70)
+  along(-80,-274,-51)
+  across(-51,-454,-236)
+  across(-51,-149,-80)
+  across(-165,-80,302)
+  across(-165,390,454)
+  across(-51,-80,9)
  }
 }
 function frame(i){
@@ -142,7 +147,7 @@ function frame(i){
  }
  if(i===2){
   // The head of the enclosed staircase stays open toward the front.
-  shape(-155,-6,100,12,64,0,limestone)
+  shape(-155,-6,100,12,wallH,0,limestone)
  }
  if(i===3){
   for(let k=0;k<=24;k++){
@@ -172,16 +177,19 @@ function masonry(i){
  for(const x of [l-6,r+6])shape(x,(back+front)/2,12,front-back,wallH,0,limestone)
  shape(mid,(front+landing)/2,12,front-landing,rise,0,concrete)
  const base=i===0?0:rise/2-22
- shape(mid,back+47,r-l,94,rise/2-base,base,concrete)
+ shape(mid,back+47,r-l,94,rise/2-base-3,base,concrete)
  shape(mid,back+47,r-l,94,3,rise/2-3,limestone)
  for(let k=0;k<8;k++){
   for(const right of [false,true]){
    const h=(right?16-k:k+1)*step
    const x=mid+(right?1:-1)*55.5,z=front-run*(k+.5)
    const bottom=i===0?0:h-32
-   shape(x,z,99,run,h-bottom,bottom,concrete)
-   shape(x,z,99,run-1.3,3,h-3,limestone)
-   shape(x,z+(right?-1:1)*run/2,99,1.3,2,h-2,0xf4eee1)
+   // Each tread has one visible upper face. Its cap replaces the top of
+   // the riser instead of occupying the same plane.
+   shape(x,z,99,run,h-bottom-3,bottom,concrete)
+   const edge=right?-1:1
+   shape(x,z-edge,99,run-2,3,h-3,limestone)
+   shape(x,z+edge*(run/2-1),99,2,3,h-3,0x948e83)
   }
  }
  rail(l+4,front-7,54,l+4,landing+6,137,4,oak)
@@ -189,9 +197,9 @@ function masonry(i){
 }
 function spiral(){
  const n=17,angle=2*Math.PI/n,rad=R-6
- shape(cx,cz,14,14,rise+57,0,dark,round)
+ shape(cx,cz,14,14,rise+51,6,dark,round)
  shape(cx,cz,24,24,6,0,gold,round)
- shape(cx,cz,17,17,8,rise+54,gold,round)
+ shape(cx,cz,17,17,8,rise+57,gold,round)
  for(let k=0;k<n;k++){
   const a=k*angle,b=a+angle,h=(k+1)*rise/n
   const path=new T.Shape()
@@ -206,7 +214,7 @@ function spiral(){
  }
  shape(cx,cz+rad-3,12,12,54,rise,dark,round)
  // Exit from the last radial tread onto the attic floor.
- shape(cx-19,cz+rad,38,18,5,rise-5,0xe9b978)
+ shape(cx-16,cz+rad,32,18,5,rise-4,0xe9b978)
 }
 function stairs(i){if(i===2)spiral();else masonry(i)}
 function table(x,z,w,d,c=oak,h=54){
@@ -221,7 +229,7 @@ function speaker(x,z){
  }
 }
 function cellar(){
- offsetX=-464;offsetZ=-171;scale=.82
+ offsetX=-464;offsetZ=-171;scale=.82/roomScale
  shape(0,0,435,192,3,0,0x263345)
  for(const x of [-186,186])speaker(x,-36)
  table(0,4,260,93,dark,69)
@@ -234,7 +242,7 @@ function cellar(){
  pins.push([-441,39,62,'Pivnica · DJ'])
 }
 function party(){
- offsetX=-65;offsetZ=110;scale=1.27
+ offsetX=-313+195*1.27/roomScale;offsetZ=110;scale=1.27/roomScale
  shape(-195,0,144,64,78,0,green)
  for(let k=0;k<10;k++)shape(-258+k*14,33,5,4,70,0,oak)
  shape(-195,0,155,72,8,78,cream)
@@ -246,14 +254,14 @@ function party(){
   const x=-246+k*24,c=[red,green,gold][k%3]
   shape(x,-14,14,14,27,86,c,round);shape(x,-14,8,8,10,113,c,round)
  }
- offsetX=42;offsetZ=143;scale=1.2
+ offsetX=42;offsetZ=143;scale=1.2/roomScale
  table(0,8,135,90,oak)
  for(const s of [-1,1])for(const x of [-41,0,41]){
   shape(x,8+s*67,34,32,31,0,green)
   shape(x,8+s*80,34,6,52,0,green)
   shape(x,8+s*27,26,26,3,61,white,round)
  }
- offsetX=16;offsetZ=-116;scale=1.22
+ offsetX=244-187*1.22/roomScale;offsetZ=-116;scale=1.22/roomScale
  shape(187,-92,163,14,103,30,dark)
  shape(187,-84,150,4,89,37,0x603c8f)
  for(let k=0;k<11;k++)shape(125+k*12,-80,7,5,19+((k*23)%51),46,k%2?0xff86ac:0x91ead2)
@@ -265,7 +273,7 @@ function party(){
 }
 function sleep(){pins.push([-84,81,58,'Tu sa spí'])}
 function pong(){
- offsetX=-176;offsetZ=143;scale=1.05
+ offsetX=-176;offsetZ=143;scale=1.05/roomScale
  table(0,0,340,143,green,61)
  for(const z of [-67,67])shape(0,z,337,4,2,68,cream)
  shape(0,0,4,139,2,68,white)

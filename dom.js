@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js'
-import {levels,rise,connections} from './model.js?v=10'
+import {levels,rise,connections} from './model.js?v=11'
 
 const $=s=>document.querySelector(s)
 const viewer=$('#viewer'),labels=$('#labels'),notice=$('#notice')
@@ -20,7 +20,7 @@ renderer.shadowMap.autoUpdate=false
 const sun=new T.DirectionalLight(0xffedd7,2.1)
 sun.position.set(-450,1050,430)
 sun.castShadow=true
-Object.assign(sun.shadow.camera,{left:-680,right:680,top:680,bottom:-680,near:50,far:2400})
+Object.assign(sun.shadow.camera,{left:-820,right:820,top:820,bottom:-820,near:50,far:2400})
 sun.shadow.mapSize.set(1024,1024)
 sun.shadow.normalBias=1.1
 sun.shadow.bias=-.0003
@@ -34,7 +34,7 @@ function schedule(){
 }
 function reset(){
  yaw=floor===4?-.115:-.21
- pitch=floor===4?.115:.94
+ pitch=floor===4?.115:1.04
  zoom=1;panX=panY=0
  schedule()
 }
@@ -49,11 +49,12 @@ function select(i){
   const muted=!overview&&j<i
   for(const mesh of g.children){
    const material=mesh.material
-   material.transparent=muted
-   material.opacity=muted?Math.max(.12,.32-(i-j)*.06):1
-   material.depthWrite=true
-   mesh.renderOrder=j
-   mesh.castShadow=mesh.receiveShadow=!muted
+   const cut=mesh.userData.cutWall&&!muted
+   material.transparent=muted||cut
+   material.opacity=muted?Math.max(.12,.32-(i-j)*.06):cut?(overview?.23:.58):1
+   material.depthWrite=!cut
+   mesh.renderOrder=cut?20+j:j
+   mesh.castShadow=mesh.receiveShadow=!muted&&!cut
    material.needsUpdate=true
   }
   if(!g.visible||muted||j===4)return
@@ -75,6 +76,7 @@ function select(i){
   g.visible=overview||j<=i
   for(const mesh of g.children){
    const muted=!overview&&j<i-1
+   mesh.renderOrder=j
    mesh.material.transparent=muted
    mesh.material.opacity=muted?.2:1
    mesh.castShadow=!muted
