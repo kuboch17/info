@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js'
-import {levels,rise,connections} from './model.js?v=11'
+import {levels,rise,connections} from './model.js?v=12'
 
 const $=s=>document.querySelector(s)
 const viewer=$('#viewer'),labels=$('#labels'),notice=$('#notice')
@@ -33,7 +33,7 @@ function schedule(){
  if(!frame)frame=requestAnimationFrame(render)
 }
 function reset(){
- yaw=floor===4?-.115:-.21
+ yaw=floor===4?-.115:floor===1?.18:-.21
  pitch=floor===4?.115:1.04
  zoom=1;panX=panY=0
  schedule()
@@ -196,4 +196,4 @@ $('#plan').onclick=()=>{
 }
 document.querySelectorAll('[data-floor]').forEach(b=>b.onclick=()=>select(+b.dataset.floor))
 new ResizeObserver(schedule).observe(viewer)
-select(4)
+select(1)

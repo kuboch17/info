@@ -241,8 +241,31 @@ function cellar(){
  for(let k=0;k<13;k++)shape(-120+k*20,-131,12,6,28+Math.sin(k*4)*18,91,k%2?0xb760ab:0xff5665)
  pins.push([-441,39,62,'Pivnica · DJ'])
 }
+function kitchen(){
+ // Counter along the left wall, with a work aisle behind the bar.
+ shape(-424,126,54,252,62,0,green)
+ for(const z of [33,95,157,219]){
+  shape(-396,z,3,59,53,5,0x307260)
+  shape(-393,z,3,19,3,48,gold)
+ }
+ shape(-423,126,60,256,5,62,cream)
+ shape(-423,48,42,61,2,67,0x91a6a4)
+ shape(-423,48,34,52,1,69,0x456268)
+ shape(-443,48,5,5,21,69,gold,round)
+ shape(-435,48,18,5,4,88,gold)
+ shape(-427,48,4,5,8,82,gold)
+ shape(-423,150,46,68,2,67,dark)
+ for(const x of [-434,-412])for(const z of [135,165]){
+  shape(x,z,18,18,1,69,0x9ca6a6,round)
+  shape(x,z,14,14,1,70,0x182628,round)
+ }
+ shape(-422,220,36,43,3,67,oak)
+ shape(-422,220,24,24,12,70,white,round)
+ for(const [x,z,c] of [[-427,216,red],[-416,218,gold],[-423,225,0x91aa43]])shape(x,z,11,11,11,79,c,ball)
+}
 function party(){
- offsetX=-313+195*1.27/roomScale;offsetZ=110;scale=1.27/roomScale
+ kitchen()
+ offsetX=-64;offsetZ=110;scale=1
  shape(-195,0,144,64,78,0,green)
  for(let k=0;k<10;k++)shape(-258+k*14,33,5,4,70,0,oak)
  shape(-195,0,155,72,8,78,cream)
@@ -269,7 +292,7 @@ function party(){
   shape(x,31,32,32,5,0,dark,round);shape(x,31,5,5,85,5,dark)
   shape(x,31,15,15,21,84,gold,ball)
  }
- pins.push([-312,30,248,'Bar'],[42,30,255,'Stôl'],[276,75,-53,'Karaoke'])
+ pins.push([-319,30,252,'Kuchyňa · Bar'],[42,30,255,'Stôl'],[276,75,-53,'Karaoke'])
 }
 function sleep(){pins.push([-84,81,58,'Tu sa spí'])}
 function pong(){
