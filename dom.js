@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js'
-import {levels,rise,connections} from './model.js?v=8'
+import {levels,rise,connections} from './model.js?v=9'
 
 const $=s=>document.querySelector(s)
 const viewer=$('#viewer'),labels=$('#labels'),notice=$('#notice')
@@ -20,7 +20,7 @@ renderer.shadowMap.autoUpdate=false
 const sun=new T.DirectionalLight(0xffedd7,2.1)
 sun.position.set(-450,1050,430)
 sun.castShadow=true
-Object.assign(sun.shadow.camera,{left:-510,right:510,top:510,bottom:-510,near:50,far:2400})
+Object.assign(sun.shadow.camera,{left:-680,right:680,top:680,bottom:-680,near:50,far:2400})
 sun.shadow.mapSize.set(1024,1024)
 sun.shadow.normalBias=1.1
 sun.shadow.bias=-.0003
@@ -33,8 +33,8 @@ function schedule(){
  if(!frame)frame=requestAnimationFrame(render)
 }
 function reset(){
- yaw=floor===4?-.16:-.22
- pitch=floor===4?.16:.68
+ yaw=floor===4?-.115:-.21
+ pitch=floor===4?.115:.74
  zoom=1;panX=panY=0
  schedule()
 }
@@ -105,7 +105,7 @@ function render(){
   if(g.visible)box.union(bounds[j].clone().translate(g.position).applyMatrix4(camera.matrixWorldInverse))
  })
  const size=box.getSize(new T.Vector3()),mid=box.getCenter(new T.Vector3())
- const units=Math.max(size.x/((floor===4?.96:.94)*w),size.y/(.95*h))/zoom
+ const units=Math.max(size.x/((floor===4?.985:.97)*w),size.y/(.95*h))/zoom
  const x=mid.x-panX*w*units,y=mid.y+panY*h*units
  camera.left=x-w*units/2;camera.right=x+w*units/2
  camera.top=y+h*units/2;camera.bottom=y-h*units/2
@@ -170,7 +170,7 @@ viewer.onpointermove=e=>{
   panY=clamp(panY+(after.y-before.y)/viewer.clientHeight,-.76,.76)
  }else{
   yaw-=dx*.009
-  pitch=clamp(pitch+dy*.006,.14,floor===4?.38:Math.PI/2-.001)
+  pitch=clamp(pitch+dy*.006,.07,floor===4?.38:Math.PI/2-.001)
  }
  schedule()
 }

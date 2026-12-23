@@ -27,131 +27,119 @@ function batch(draw,index){
  return group
 }
 
-export const rise=214
-// Rectangles in plan coordinates [left, back, right, front].
-// The same opening controls both the stair run and the slab above it.
-const well=[-172,-222,-32,-18]
-const turn=[112,-118,176,90],cross=[-8,-118,112,-54]
-const footprints=[
- [[-470,-239,-194,-18],[-182,-234,-22,-18],[-354,-18,204,112]],
- [[-300,-18,300,242],[-300,-132,-196,-18],[-196,-242,44,-18],[44,-235,300,-18]],
- [[-184,-244,279,-63],[-320,-63,-184,103],[-184,-63,286,94],[-184,94,46,275],[46,94,296,279]],
- [[-278,-232,222,-42],[-280,-42,280,236]]
-]
-// The last flight emerges on the left. The first four treads fit below the slab.
-const upperOpening=[turn[0],turn[1],turn[2],turn[3]-4*(turn[3]-cross[3])/8]
-const exits=[
- [well[2]-68,well[3],well[2],well[3]+64],
- [well[2]-68,well[3],well[2],well[3]+64],
- [cross[0]-64,cross[1],cross[0],cross[3]]
-]
-const holes=[[],[well,exits[0]],[well,exits[1]],[upperOpening,cross,exits[2]]]
-function subtract(rect,hole){
- const [x,z,r,b]=rect
- const l=Math.max(x,hole[0]),t=Math.max(z,hole[1]),u=Math.min(r,hole[2]),v=Math.min(b,hole[3])
- if(l>=u||t>=v)return [rect]
- return [[x,z,r,t],[x,v,r,b],[x,t,l,v],[u,t,r,v]].filter(([a,b,c,d])=>a<c&&b<d)
-}
-function slab([x,z,r,b]){
+export const rise=190
+const width=940,depth=580,wallH=rise-16
+const well=[-205,-270,5,-12]
+const cx=186,cz=-111,R=119
+const concrete=0xa8a7a4, limestone=0xe0ded8
+
+function slab(x,z,r,b){
+ if(r<=x||b<=z)return
  const w=r-x,d=b-z
- shape(x+w/2,z+d/2,w,d,12,-18,0x71442b)
- shape(x+w/2,z+d/2,w,d,4,-6,gold)
- const count=Math.ceil(w/23)
- for(let k=0;k<count;k++)shape(x+(k+.5)*w/count,z+d/2,w/count-.45,d,2,-2,k%3?0xd39b63:0xe9b879)
+ shape((x+r)/2,(z+b)/2,w,d,12,-16,0x684433)
+ shape((x+r)/2,(z+b)/2,w,d,2,-4,0xe6b16c)
+ const n=Math.ceil(w/27)
+ for(let k=0;k<n;k++)shape(x+(k+.5)*w/n,(z+b)/2,w/n-.4,d,2,-2,[0xd6a272,0xdcae7e,0xd5a06e,0xe5b786][k%4])
+}
+function extrude(path,height){
+ const geo=new T.ExtrudeGeometry(path,{depth:height,bevelEnabled:false,curveSegments:40})
+ return geo.rotateX(-Math.PI/2)
+}
+function floorPlate(i){
+ const l=-width/2,r=width/2,b=depth/2
+ if(!i){slab(l,-b,r,b);return}
+ const [x,z,u,v]=i===3?[cx-R,cz-R,cx+R,cz+R]:well
+ slab(l,-b,r,z);slab(l,v,r,b)
+ slab(l,z,x,v);slab(u,z,r,v)
+ if(i!==3)return
+ const ring=new T.Shape()
+ ring.moveTo(-R,-R);ring.lineTo(R,-R);ring.lineTo(R,R);ring.lineTo(-R,R);ring.closePath()
+ const opening=new T.Path()
+ opening.absarc(0,0,R-1,0,Math.PI*2,true)
+ ring.holes.push(opening)
+ shape(cx,cz,1,1,1,-16.5,0xd8a874,extrude(ring,16))
 }
 function frame(i){
- let parts=footprints[i]
- for(const hole of holes[i])parts=parts.flatMap(rect=>subtract(rect,hole))
- parts.forEach(slab)
- if(i===1||i===2){
-  guard(-29,-220,-29,-18)
-  if(i===2)guard(-171,-14,-103,-14)
+ floorPlate(i)
+ const tint=[0x33394c,0x226052,0x50687a,0x874533][i]
+ shape(0,-282,width,16,wallH,0,tint)
+ shape(0,-272,width-32,5,9,0,oak)
+ shape(0,-271,width-32,6,6,wallH-12,0xffd48a)
+ for(const s of [-1,1]){
+  shape(s*462,8,16,depth-16,wallH,0,cream)
+  shape(s*462,284,17,13,wallH,0,0xb36a40)
+  shape(s*453,4,4,554,10,0,oak)
+ }
+ if(i===2){
+  // The head of the enclosed staircase stays open toward the front.
+  for(const x of [-211,11])shape(x,-141,12,258,64,0,limestone)
+  shape(-155,-6,100,12,64,0,limestone)
  }
  if(i===3){
-  guard(-8,-121,179,-121)
-  guard(179,-121,179,upperOpening[3]+3)
-  guard(179,upperOpening[3]+3,109,upperOpening[3]+3)
-  guard(109,upperOpening[3]+3,109,-51)
-  guard(109,-51,-8,-51)
- }
- const tint=[0x394252,0x236452,0x536780,0x934537][i]
- function back(l,r,z,h=196){
-  shape((l+r)/2,z+5,r-l,10,h,0,tint)
-  shape((l+r)/2,z+5,r-l,12,4,h-4,gold)
- }
- function side(x,z,b,h=196){
-  shape(x,(b+z)/2,10,b-z,h,0,cream)
-  shape(x,(b+z)/2,12,b-z,4,h-4,gold)
-  shape(x,b-4,12,10,h,0,oak)
- }
- if(i===0){
-  back(-470,-194,-239);side(-465,-229,-18);side(-199,-229,-18)
-  back(-182,-22,-234);back(-22,204,-18,37)
-  side(-349,-18,112,38);side(199,-8,112,38)
- }else if(i===1){
-  back(-300,-196,-132);side(-295,-122,242)
-  side(-191,-232,-132);back(-196,44,-242);back(44,300,-235);side(295,-225,242)
-  side(44,-225,-18,92)
-  back(44,105,-18,55);back(184,290,-18,55)
- }else if(i===2){
-  back(-184,279,-244);side(-179,-234,-63);side(274,-234,-63)
-  back(-320,-184,-63);side(-315,-53,103);side(-179,103,275)
-  side(281,-63,94);side(291,94,279)
- }else{
-  back(-278,222,-232);side(-273,-222,-42);side(217,-222,-42)
-  back(222,280,-42);side(275,-32,236);side(-275,-42,236)
+  for(let k=0;k<=24;k++){
+   const a=.5+k*(2*Math.PI-1)/24
+   const x=cx+(R+5)*Math.sin(a),z=cz+(R+5)*Math.cos(a)
+   if(k%2===0)shape(x,z,4,4,57,0,dark,round)
+   if(k>0){
+    const p=a-(2*Math.PI-1)/24
+    rail(cx+(R+5)*Math.sin(p),cz+(R+5)*Math.cos(p),57,x,z,57)
+   }
+  }
  }
 }
-function rail(x,z,y,X,Z,Y,width=4,color=gold){
- const dx=X-x,dz=Z-z,dy=Y-y
+function rail(x,z,y,X,Z,Y,w=4,color=gold){
  const a=new T.Vector3(x,y,z),b=new T.Vector3(X,Y,Z)
- const rotation=new T.Quaternion().setFromUnitVectors(new T.Vector3(1,0,0),b.clone().sub(a).normalize())
- const matrix=new T.Matrix4().compose(a.lerp(b,.5),rotation,new T.Vector3(Math.hypot(dx,dy,dz)+3,width,width))
+ const axis=b.clone().sub(a)
+ const rotation=new T.Quaternion().setFromUnitVectors(new T.Vector3(1,0,0),axis.clone().normalize())
+ const matrix=new T.Matrix4().compose(a.lerp(b,.5),rotation,new T.Vector3(axis.length()+1,w,w))
+ if(!pieces.has(cube))pieces.set(cube,[])
  pieces.get(cube).push([matrix,color])
 }
-function flight(x,z,X,Z,width,first,count,edge){
- const dx=(X-x)/count,dz=(Z-z)/count,step=rise/16
- const horizontal=dx!==0
- const rx=horizontal?0:edge*(width/2-3),rz=horizontal?edge*(width/2-3):0
- for(let k=0;k<count;k++){
-  const h=(first+k+1)*step,px=x+dx*(k+.5),pz=z+dz*(k+.5)
-  const w=horizontal?Math.abs(dx):width,d=horizontal?width:Math.abs(dz)
-  shape(px,pz,w,d,step,h-step,0x815338)
-  shape(px,pz,w-.45,d-.45,3,h-3,0xf5bd77)
-  if(k%2===0||k===count-1)shape(px+rx,pz+rz,3,3,43,h,dark)
+function masonry(i){
+ const [l,back,r,front]=well
+ const mid=(l+r)/2,landing=back+94,run=(front-landing)/8,step=rise/16
+ // A solid plinth at basement level. Above it, the reinforced concrete
+ // flights span masonry walls, leaving clearance over the stairs below.
+ for(const x of [l-6,r+6])shape(x,(back+front)/2,12,front-back,wallH,0,limestone)
+ shape(mid,(front+landing)/2,12,front-landing,rise,0,concrete)
+ const base=i===0?0:rise/2-22
+ shape(mid,back+47,r-l,94,rise/2-base,base,concrete)
+ shape(mid,back+47,r-l,94,3,rise/2-3,limestone)
+ for(let k=0;k<8;k++){
+  for(const right of [false,true]){
+   const h=(right?16-k:k+1)*step
+   const x=mid+(right?1:-1)*55.5,z=front-run*(k+.5)
+   const bottom=i===0?0:h-32
+   shape(x,z,99,run,h-bottom,bottom,concrete)
+   shape(x,z,99,run-1.3,3,h-3,limestone)
+   shape(x,z+(right?-1:1)*run/2,99,1.3,2,h-2,0xf4eee1)
+  }
  }
- for(const side of [-.8,.8]){
-  rail(x+side*rx+dx/2,z+side*rz+dz/2,first*step-2,
-       X+side*rx-dx/2,Z+side*rz-dz/2,(first+count-1)*step-2,9,oak)
+ rail(l+4,front-7,54,l+4,landing+6,137,4,oak)
+ rail(r-4,landing+6,149,r-4,front-7,232,4,oak)
+}
+function spiral(){
+ const n=17,angle=2*Math.PI/n,rad=R-6
+ shape(cx,cz,14,14,rise+57,0,dark,round)
+ shape(cx,cz,24,24,6,0,gold,round)
+ shape(cx,cz,17,17,8,rise+54,gold,round)
+ for(let k=0;k<n;k++){
+  const a=k*angle,b=a+angle,h=(k+1)*rise/n
+  const path=new T.Shape()
+  path.moveTo(0,0)
+  path.absarc(0,0,rad,a-Math.PI/2,b-Math.PI/2,false)
+  path.lineTo(0,0)
+  path.closePath()
+  shape(cx,cz,1,1,1,h-5.5,k%2?0xd09050:0xe9b978,extrude(path,5))
+  const x=cx+(rad-3)*Math.sin(a),z=cz+(rad-3)*Math.cos(a)
+  shape(x,z,3.8,3.8,54,h,dark,round)
+  rail(x,z,h+54,cx+(rad-3)*Math.sin(b),cz+(rad-3)*Math.cos(b),h+54+(k===n-1?0:rise/n),4.5,oak)
  }
- rail(x+rx+dx/2,z+rz+dz/2,(first+1)*step+43,X+rx-dx/2,Z+rz-dz/2,(first+count)*step+43)
+ shape(cx,cz+rad-3,12,12,54,rise,dark,round)
+ // Exit from the last radial tread onto the attic floor.
+ shape(cx-19,cz+rad,38,18,5,rise-5,0xe9b978)
 }
-function landing(x,z,w,d,h){
- shape(x,z,w,d,13,h-13,oak)
- shape(x,z,w,d,3,h-3,0xf5bd77)
- for(const a of [-1,1])shape(x+a*(w/2-6),z-d/2+6,7,7,h-13,0,dark)
-}
-function guard(x,z,X,Z){
- const n=Math.ceil(Math.hypot(X-x,Z-z)/36)
- for(let k=0;k<=n;k++)shape(x+(X-x)*k/n,z+(Z-z)*k/n,3,3,52,0,dark)
- rail(x,z,52,X,Z,52)
-}
-function stairs(i){
- const [l0,z0,r0,b0]=exits[i]
- shape((l0+r0)/2,(z0+b0)/2,r0-l0,b0-z0,14,rise-18,oak)
- shape((l0+r0)/2,(z0+b0)/2,r0-l0,b0-z0,4,rise-4,0xe9b879)
- if(i<2){
-  const [l,back,r,front]=well,mid=(l+r)/2,bend=back+68
-  landing(mid,back+34,r-l,68,rise/2)
-  flight(l+34,front,l+34,bend,68,0,8,1)
-  flight(r-34,bend,r-34,front,68,8,8,-1)
- }else{
-  const [l,z,r,b]=turn
-  landing((l+r)/2,z+32,r-l,64,rise/2)
-  flight((l+r)/2,b,(l+r)/2,z+64,r-l,0,8,1)
-  flight(l,z+32,cross[0],z+32,64,8,8,-1)
- }
-}
+function stairs(i){if(i===2)spiral();else masonry(i)}
 function table(x,z,w,d,c=oak,h=54){
  for(const a of [-1,1])for(const b of [-1,1])shape(x+a*(w/2-9),z+b*(d/2-9),8,8,h,0,dark)
  shape(x,z,w,d,7,h,c)
@@ -164,7 +152,7 @@ function speaker(x,z){
  }
 }
 function cellar(){
- offsetX=-332;offsetZ=-125;scale=.57
+ offsetX=-332;offsetZ=-101;scale=.54
  shape(0,0,435,192,3,0,0x263345)
  for(const x of [-186,186])speaker(x,-36)
  table(0,4,260,93,dark,69)
@@ -174,10 +162,10 @@ function cellar(){
  }
  for(let k=0;k<6;k++)shape(-25+k*10,3,5,53,4,76,k%2?white:gold)
  for(let k=0;k<13;k++)shape(-120+k*20,-131,12,6,28+Math.sin(k*4)*18,91,k%2?0xb760ab:0xff5665)
- pins.push([-332,48,-38,'Pivnica · DJ'])
+ pins.push([-322,35,142,'Pivnica · DJ'])
 }
 function party(){
- offsetZ=111
+ offsetX=-65;offsetZ=110;scale=1.27
  shape(-195,0,144,64,78,0,green)
  for(let k=0;k<10;k++)shape(-258+k*14,33,5,4,70,0,oak)
  shape(-195,0,155,72,8,78,cream)
@@ -189,14 +177,14 @@ function party(){
   const x=-246+k*24,c=[red,green,gold][k%3]
   shape(x,-14,14,14,27,86,c,round);shape(x,-14,8,8,10,113,c,round)
  }
- offsetZ=134
+ offsetX=0;offsetZ=131;scale=1.28
  table(0,8,135,90,oak)
  for(const s of [-1,1])for(const x of [-41,0,41]){
   shape(x,8+s*67,34,32,31,0,green)
   shape(x,8+s*80,34,6,52,0,green)
   shape(x,8+s*27,26,26,3,61,white,round)
  }
- offsetX=-12;offsetZ=-99
+ offsetX=16;offsetZ=-116;scale=1.22
  shape(187,-92,163,14,103,30,dark)
  shape(187,-84,150,4,89,37,0x603c8f)
  for(let k=0;k<11;k++)shape(125+k*12,-80,7,5,19+((k*23)%51),46,k%2?0xff86ac:0x91ead2)
@@ -204,11 +192,11 @@ function party(){
   shape(x,31,32,32,5,0,dark,round);shape(x,31,5,5,85,5,dark)
   shape(x,31,15,15,21,84,gold,ball)
  }
- pins.push([-193,40,217,'Bar'],[0,40,221,'Stôl'],[177,104,-55,'Karaoke'])
+ pins.push([-312,30,248,'Bar'],[0,30,255,'Stôl'],[258,30,170,'Karaoke'])
 }
-function sleep(){pins.push([-56,62,132,'Tu sa spí'])}
+function sleep(){pins.push([-88,62,120,'Tu sa spí'])}
 function pong(){
- offsetX=-22;offsetZ=142;scale=.72
+ offsetX=-111;offsetZ=126;scale=1.2
  table(0,0,340,143,green,61)
  for(const z of [-67,67])shape(0,z,337,4,2,68,cream)
  shape(0,0,4,139,2,68,white)
@@ -217,20 +205,25 @@ function pong(){
   shape(x,z,23,23,29,69,red,round);shape(x,z,25,25,3,98,white,round);shape(x,z,20,20,2,101,red,round)
  }
  shape(12,19,13,13,13,69,white,ball)
- pins.push([-22,37,225,'Beer pong'])
+ pins.push([-111,30,253,'Beer pong'])
 }
 function roof(){
- const pitch=.48
- shape(0,0,590,490,18,-18,oak)
- for(const s of [-1,1]){
-  shape(s*159,0,363,514,15,74,0x263e49,cube,-s*pitch)
-  for(let i=0;i<19;i++)shape(s*(8+i*17),0,3,514,6,164-i*17*Math.tan(pitch),0x46606a,cube,-s*pitch)
-  for(const z of [-255,255])shape(s*159,z,365,10,17,70,0xc17a40,cube,-s*pitch)
+ const span=503,height=170,d=622
+ const slope=Math.atan2(height,span),length=Math.hypot(span,height)
+ shape(0,0,width,depth,16,-16,oak)
+ const gable=new T.Shape()
+ gable.moveTo(-470,0);gable.lineTo(470,0);gable.lineTo(0,159);gable.closePath()
+ const front=new T.ExtrudeGeometry(gable,{depth,bevelEnabled:false})
+ shape(0,-depth/2,1,1,1,-.5,0xa85f39,front)
+ for(const sign of [-1,1]){
+  shape(sign*span/2,0,length,d,16,71,0x233d47,cube,-sign*slope)
+  for(let k=1;k<=25;k++)shape(sign*k*19.7,0,3,d,5,171-k*19.7*Math.tan(slope),0x46606a,cube,-sign*slope)
+  for(const z of [-d/2,d/2])shape(sign*span/2,z,length,9,16,68,0xe2a262,cube,-sign*slope)
  }
- for(let i=0;i<19;i++)shape(0,0,596-i*31,486,8,8*i,0xa06036)
- shape(0,0,14,516,13,158,0x20343a)
- shape(177,-81,48,44,108,70,0x994937);shape(177,-81,55,53,10,178,cream)
- shape(177,-81,35,33,3,188,dark)
+ shape(0,0,18,d+12,12,166,0x1d343e)
+ shape(289,-134,65,58,116,55,0x98482f)
+ shape(289,-134,76,69,11,171,cream)
+ shape(289,-134,51,44,3,182,dark)
 }
 export const levels=[cellar,party,sleep,pong,roof].map(batch)
 
