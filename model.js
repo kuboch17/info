@@ -292,7 +292,7 @@ function party(){
   shape(x,31,32,32,5,0,dark,round);shape(x,31,5,5,85,5,dark)
   shape(x,31,15,15,21,84,gold,ball)
  }
- pins.push([-319,30,252,'Kuchyňa · Bar'],[42,30,255,'Stôl'],[276,75,-53,'Karaoke'])
+ pins.push([-319,30,252,'Kuchyňa · Bar'],[42,30,255,'Stôl'],[276,75,-53,'Karaoke · Just Dance Room'])
 }
 function sleep(){pins.push([-84,81,58,'Tu sa spí'])}
 function pong(){

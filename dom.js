@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js'
-import {levels,rise,connections} from './model.js?v=12'
+import {levels,rise,connections} from './model.js?v=13'
 
 const $=s=>document.querySelector(s)
 const viewer=$('#viewer'),labels=$('#labels'),notice=$('#notice')
@@ -61,8 +61,8 @@ function select(i){
   g.userData.pins.forEach(({label,pos})=>{
    pos=pos.clone().add(g.position)
    const el=document.createElement(overview?'button':'span')
-   el.className='pin'
-   el.textContent=label
+   el.className=label.length>20?'pin long-label':'pin'
+   el.textContent=label.replace('Just Dance Room','Just\u00a0Dance\u00a0Room')
    if(overview){
     el.setAttribute('aria-label',label)
     el.onclick=()=>select(j)
@@ -119,6 +119,7 @@ function render(){
   let px=(v.x+1)*w/2,py=(1-v.y)*h/2
 
   const half=el.offsetWidth/2
+  if(floor===4&&el.classList.contains("long-label")){px+=Math.cos(yaw)*46;py+=6}
   if(px>=0&&px<=w)px=clamp(px,half+3,w-half-3)
   for(const prev of used){
    if(Math.abs(prev.x-px)<prev.half+half+3&&Math.abs(prev.y-py)<27)py=prev.y+27
