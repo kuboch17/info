@@ -8,7 +8,7 @@
 #notice{position:absolute;inset:45% 12% auto;text-align:center;color:var(--gold)}
 #notice:empty{display:none}
 .pin{position:absolute;transform:translate(-50%,-50%);background:#042c25e8;color:#fff4d8;border:1px solid #edca8577;border-radius:7px;box-shadow:0 2px 6px #001c1740;white-space:nowrap;font-size:clamp(11px,1vw,14px);padding:4px 7px}
-button.pin{pointer-events:auto;font-weight:bold;font-size:15px;border-radius:50%;color:var(--gold);background:#082c25}
+button.pin{pointer-events:auto;font-weight:600;font-size:12px;border-radius:8px;min-height:26px;min-width:0;color:var(--gold);background:#082c25}
 button.pin:hover{background:#154c3d}
 footer{padding:0 10px max(16px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:14px}
 .controls,#levels{display:flex;align-items:center;background:#021e19aa;border:1px solid var(--edge);border-radius:32px}
@@ -18,10 +18,9 @@ footer{padding:0 10px max(16px,env(safe-area-inset-bottom));display:grid;justify
 #levels button{flex:1;padding:0 4px;gap:3px;border-radius:24px;font-size:14px;min-height:48px}
 #levels [aria-pressed=true]{color:#102f26;background:var(--gold);font-weight:bold}
 @media(max-width:510px){
- .house #reset{margin-left:54px}
  #levels button{font-size:13px}
 }
-@media(max-width:365px){#levels span{display:none}.house #reset{margin-left:25px}}
+@media(max-width:365px){#levels span{display:none}}
 @media(max-height:540px) and (orientation:landscape){
  .house header{height:56px}
  footer{position:absolute;right:10px;top:60px;bottom:8px;display:flex;padding:0}
@@ -33,7 +32,5 @@ footer{padding:0 10px max(16px,env(safe-area-inset-bottom));display:grid;justify
 .house #names[aria-pressed=false] svg{opacity:.55}
 .house #names[aria-pressed=false]:after{content:"";position:absolute;background:var(--gold);width:24px;height:2px;transform:rotate(45deg)}
 #levels button{white-space:nowrap}
-@media(min-width:366px) and (max-width:510px){.house #reset{margin-left:76px}}
-@media(max-width:365px){.house #reset{margin-left:55px}}
 @media(max-height:540px) and (orientation:landscape){.house header{height:54px}.house .controls button{min-height:40px}}
 @media(max-height:305px) and (orientation:landscape){#levels button{min-height:32px}}

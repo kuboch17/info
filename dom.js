@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js'
-import {levels} from './model.js'
+import {levels,rise} from './model.js?v=7'
 
 const $=s=>document.querySelector(s)
 const viewer=$('#viewer'),labels=$('#labels'),notice=$('#notice')
@@ -24,7 +24,7 @@ Object.assign(sun.shadow.camera,{left:-510,right:510,top:510,bottom:-510,near:50
 sun.shadow.mapSize.set(1024,1024)
 sun.shadow.normalBias=1.1
 sun.shadow.bias=-.0003
-scene.add(sun,new T.HemisphereLight(0xfff9ea,0xdeddee,1.66),...levels)
+scene.add(sun.target,sun,new T.HemisphereLight(0xfff9ea,0xdeddee,1.66),...levels)
 const bounds=levels.map(group=>new T.Box3().setFromObject(group))
 let floor=4,yaw,pitch,zoom,panX,panY,frame,anchors=[]
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
@@ -32,8 +32,8 @@ function schedule(){
  if(!frame)frame=requestAnimationFrame(render)
 }
 function reset(){
- yaw=floor===4?.36:.18
- pitch=floor===4?.36:1.04
+ yaw=floor===4?.2:.24
+ pitch=floor===4?.18:.46
  zoom=1;panX=panY=0
  schedule()
 }
@@ -43,16 +43,26 @@ function select(i){
  anchors=[]
  const overview=i===4
  levels.forEach((g,j)=>{
-  g.visible=overview||i===j
-  g.position.y=overview?[0,411,822,1233,1610][j]:0
-  if(!g.visible||j===4)return
-  const pins=overview?[{label:['P','1','2','3'][j],pos:new T.Vector3(0,g.position.y,0)}]:g.userData.pins
-  pins.forEach(({label,pos})=>{
+  g.visible=overview||j<=i
+  g.position.y=rise*j
+  const muted=!overview&&j<i
+  for(const mesh of g.children){
+   const material=mesh.material
+   material.transparent=muted
+   material.opacity=muted?Math.max(.12,.32-(i-j)*.06):1
+   material.depthWrite=true
+   mesh.renderOrder=j
+   mesh.castShadow=mesh.receiveShadow=!muted
+   material.needsUpdate=true
+  }
+  if(!g.visible||muted||j===4)return
+  g.userData.pins.forEach(({label,pos})=>{
+   pos=pos.clone().add(g.position)
    const el=document.createElement(overview?'button':'span')
    el.className='pin'
    el.textContent=label
    if(overview){
-    el.setAttribute('aria-label',j?j+'. poschodie':'Pivnica')
+    el.setAttribute('aria-label',label)
     el.onclick=()=>select(j)
    }
    labels.append(el)
@@ -60,9 +70,11 @@ function select(i){
   })
  })
  for(const b of document.querySelectorAll('[data-floor]'))b.setAttribute('aria-pressed',+b.dataset.floor===i)
- $('#names').disabled=overview
- labels.hidden=!overview&&$('#names').getAttribute('aria-pressed')==='false'
+ $('#names').disabled=i===2
+ labels.hidden=i!==2&&$('#names').getAttribute('aria-pressed')==='false'
  $('#plan').disabled=overview
+ sun.target.position.y=i*rise
+ sun.position.y=1050+i*rise
  sun.castShadow=!overview
  renderer.shadowMap.needsUpdate=true
  reset()
@@ -72,7 +84,7 @@ function render(){
  const w=viewer.clientWidth,h=viewer.clientHeight
  if(!w||!h)return
  if(renderer.domElement.clientWidth!==w||renderer.domElement.clientHeight!==h||renderer.domElement.width!==Math.floor(w*renderer.getPixelRatio())||renderer.domElement.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false)
- const center=new T.Vector3(0,floor===4?875:15,0)
+ const center=new T.Vector3(0,floor===4?500:rise*floor/2,0)
  camera.position.setFromSphericalCoords(4100,Math.PI/2-pitch,yaw).add(center)
  camera.lookAt(center)
  camera.updateMatrixWorld()
@@ -81,7 +93,7 @@ function render(){
   if(g.visible)box.union(bounds[j].clone().translate(g.position).applyMatrix4(camera.matrixWorldInverse))
  })
  const size=box.getSize(new T.Vector3()),mid=box.getCenter(new T.Vector3())
- const units=Math.max(size.x/((floor===4?.84:.94)*w),size.y/(.95*h))/zoom
+ const units=Math.max(size.x/((floor===4?.96:.94)*w),size.y/(.95*h))/zoom
  const x=mid.x-panX*w*units,y=mid.y+panY*h*units
  camera.left=x-w*units/2;camera.right=x+w*units/2
  camera.top=y+h*units/2;camera.bottom=y-h*units/2
@@ -91,7 +103,7 @@ function render(){
  for(const {el,pos} of anchors){
   const v=pos.clone().project(camera)
   let px=(v.x+1)*w/2,py=(1-v.y)*h/2
-  if(floor===4)px=Math.max(26,(w-size.x/units)/2-18)
+
   const half=el.offsetWidth/2
   if(px>=0&&px<=w)px=clamp(px,half+3,w-half-3)
   for(const prev of used){
@@ -143,7 +155,7 @@ viewer.onpointermove=e=>{
   panY=clamp(panY+(after.y-before.y)/viewer.clientHeight,-.76,.76)
  }else{
   yaw-=dx*.009
-  pitch=clamp(pitch+dy*.006,.14,floor===4?.63:Math.PI/2-.001)
+  pitch=clamp(pitch+dy*.006,.14,floor===4?.38:Math.PI/2-.001)
  }
  schedule()
 }

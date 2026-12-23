@@ -97,15 +97,19 @@ header{position:relative}
  .pages a{width:44px}
  .tools button{padding:0 3px}
 }
-@media(max-width:510px){
- .brand{font-size:17px}.brand svg{height:20px;margin-right:4px}
- header{width:96%}
- .tools #admin{display:flex}
- .pages{position:static;transform:none}
- .tools{justify-content:flex-end}
- .tools button{padding:0;min-width:40px}
- .tools #count{gap:2px}
+@media(max-width:760px){
+ header{height:56px;width:95%;display:grid;grid-template-columns:1fr auto 1fr}
+ .brand{font-size:17px}.brand svg{height:19px;margin-right:4px}
+ .pages{position:static;transform:none;padding:1px}
+ .pages a{height:32px;width:36px;border-radius:18px;position:relative}
+ .pages a:before{content:"";position:absolute;inset:-6px 0}
+ .pages svg,.tools button svg,.house #reset svg{width:18px;height:18px}
+ .tools,.house #reset{justify-self:end}
+ .tools button{padding:0;min-width:36px}
+ .tools #count{gap:3px}
+ .house header #reset{height:34px;width:34px;min-height:34px;min-width:34px;padding:0}
 }
-@media(max-width:335px){.brand svg{display:none}.tools{min-width:0}}
-
-@media(max-width:365px){.brand svg{display:none}.brand{font-size:16px}.tools button{min-width:37px}.pages a{width:42px}}
+@media(max-width:365px){
+ .brand svg{display:none}.brand{font-size:16px}
+ .tools button{min-width:34px}
+}
