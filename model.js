@@ -30,7 +30,7 @@ function batch(draw,index){
 export const rise=190
 const width=940,depth=580,wallH=rise-16
 const well=[-205,-270,5,-12]
-const cx=186,cz=-111,R=119
+const cx=119,cz=-53,R=98
 const concrete=0xa8a7a4, limestone=0xe0ded8
 
 function slab(x,z,r,b){
@@ -47,7 +47,14 @@ function extrude(path,height){
 }
 function floorPlate(i){
  const l=-width/2,r=width/2,b=depth/2
- if(!i){slab(l,-b,r,b);return}
+ if(!i){
+  // The DJ room projects to the left of the house. The passage connects
+  // its front edge to the separate stair bay, aligned with the upper floors.
+  slab(-666,-324,-266,-12)
+  slab(-217,-286,17,-12)
+  slab(-498,-12,278,166)
+  return
+ }
  const [x,z,u,v]=i===3?[cx-R,cz-R,cx+R,cz+R]:well
  slab(l,-b,r,z);slab(l,v,r,b)
  slab(l,z,x,v);slab(u,z,r,v)
@@ -59,8 +66,71 @@ function floorPlate(i){
  ring.holes.push(opening)
  shape(cx,cz,1,1,1,-16.5,0xd8a874,extrude(ring,16))
 }
+// Cutaway partitions. Leave the openings clear all the way to the floor.
+function partition(vertical,at,start,end,height=88,paint=cream){
+ const length=end-start,mid=(start+end)/2
+ if(length<=0)return
+ function strip(thickness,h,y,color){
+  shape(vertical?at:mid,vertical?mid:at,vertical?thickness:length,vertical?length:thickness,h,y,color)
+ }
+ strip(12,height-4,0,paint)
+ strip(14,4,height-4,white)
+ strip(14,7,0,0x966345)
+}
+const across=(z,l,r,h,c)=>partition(false,z,l,r,h,c)
+const along=(x,z,b,h,c)=>partition(true,x,z,b,h,c)
+function cellarWalls(){
+ const blue=0x33394c
+ across(-318,-666,-266,wallH,blue)
+ along(-660,-312,-12,wallH)
+ along(-272,-312,-12,wallH)
+ across(-18,-666,-444,56)
+ across(-18,-352,-266,56)
+ across(-280,-217,17,wallH,blue)
+ across(-6,-266,-217,wallH,blue)
+ across(-6,17,278,wallH,blue)
+ along(-492,-12,166,66)
+ along(272,0,166,68)
+ across(160,-498,278,19)
+}
+function rooms(i){
+ if(i===1){
+  // Small back-left room and karaoke; bar and dining share one open space.
+  across(-12,-454,-371,82)
+  across(-12,-290,-217,82)
+  across(-12,17,98,66)
+  across(-12,197,454,66)
+ }
+ if(i===2){
+  // Side room, open hall, two front rooms and a connected L-shaped room.
+  across(-112,-454,-376,112)
+  across(-112,-296,-211,112)
+  along(-211,-274,-12,108)
+  along(-211,65,110,108)
+  across(110,-454,-148,96)
+  across(110,-61,34,96)
+  along(34,110,290,96)
+  across(110,34,146,96)
+  across(110,235,454,96)
+  across(-165,17,232,100)
+  along(232,-165,25,100)
+  along(232,99,110,100)
+  along(12,-274,-12,96)
+ }
+ if(i===3){
+  // Loft room and rear room. Keep the circular landing open toward the table.
+  along(-80,-274,-51,116)
+  across(-51,-454,-236,96)
+  across(-51,-149,-80,96)
+  across(-165,-80,302,100)
+  across(-165,390,454,100)
+  across(-51,-80,9,70)
+ }
+}
 function frame(i){
  floorPlate(i)
+ if(i===0){cellarWalls();return}
+ rooms(i)
  const tint=[0x33394c,0x226052,0x50687a,0x874533][i]
  shape(0,-282,width,16,wallH,0,tint)
  shape(0,-272,width-32,5,9,0,oak)
@@ -72,7 +142,6 @@ function frame(i){
  }
  if(i===2){
   // The head of the enclosed staircase stays open toward the front.
-  for(const x of [-211,11])shape(x,-141,12,258,64,0,limestone)
   shape(-155,-6,100,12,64,0,limestone)
  }
  if(i===3){
@@ -152,7 +221,7 @@ function speaker(x,z){
  }
 }
 function cellar(){
- offsetX=-332;offsetZ=-101;scale=.54
+ offsetX=-464;offsetZ=-171;scale=.82
  shape(0,0,435,192,3,0,0x263345)
  for(const x of [-186,186])speaker(x,-36)
  table(0,4,260,93,dark,69)
@@ -162,7 +231,7 @@ function cellar(){
  }
  for(let k=0;k<6;k++)shape(-25+k*10,3,5,53,4,76,k%2?white:gold)
  for(let k=0;k<13;k++)shape(-120+k*20,-131,12,6,28+Math.sin(k*4)*18,91,k%2?0xb760ab:0xff5665)
- pins.push([-322,35,142,'Pivnica · DJ'])
+ pins.push([-441,39,62,'Pivnica · DJ'])
 }
 function party(){
  offsetX=-65;offsetZ=110;scale=1.27
@@ -177,7 +246,7 @@ function party(){
   const x=-246+k*24,c=[red,green,gold][k%3]
   shape(x,-14,14,14,27,86,c,round);shape(x,-14,8,8,10,113,c,round)
  }
- offsetX=0;offsetZ=131;scale=1.28
+ offsetX=42;offsetZ=143;scale=1.2
  table(0,8,135,90,oak)
  for(const s of [-1,1])for(const x of [-41,0,41]){
   shape(x,8+s*67,34,32,31,0,green)
@@ -192,11 +261,11 @@ function party(){
   shape(x,31,32,32,5,0,dark,round);shape(x,31,5,5,85,5,dark)
   shape(x,31,15,15,21,84,gold,ball)
  }
- pins.push([-312,30,248,'Bar'],[0,30,255,'Stôl'],[258,30,170,'Karaoke'])
+ pins.push([-312,30,248,'Bar'],[42,30,255,'Stôl'],[276,75,-53,'Karaoke'])
 }
-function sleep(){pins.push([-88,62,120,'Tu sa spí'])}
+function sleep(){pins.push([-84,81,58,'Tu sa spí'])}
 function pong(){
- offsetX=-111;offsetZ=126;scale=1.2
+ offsetX=-176;offsetZ=143;scale=1.05
  table(0,0,340,143,green,61)
  for(const z of [-67,67])shape(0,z,337,4,2,68,cream)
  shape(0,0,4,139,2,68,white)
@@ -205,7 +274,7 @@ function pong(){
   shape(x,z,23,23,29,69,red,round);shape(x,z,25,25,3,98,white,round);shape(x,z,20,20,2,101,red,round)
  }
  shape(12,19,13,13,13,69,white,ball)
- pins.push([-111,30,253,'Beer pong'])
+ pins.push([-126,30,257,'Beer pong'])
 }
 function roof(){
  const span=503,height=170,d=622

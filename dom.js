@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js'
-import {levels,rise,connections} from './model.js?v=9'
+import {levels,rise,connections} from './model.js?v=10'
 
 const $=s=>document.querySelector(s)
 const viewer=$('#viewer'),labels=$('#labels'),notice=$('#notice')
@@ -34,7 +34,7 @@ function schedule(){
 }
 function reset(){
  yaw=floor===4?-.115:-.21
- pitch=floor===4?.115:.74
+ pitch=floor===4?.115:.94
  zoom=1;panX=panY=0
  schedule()
 }
@@ -102,7 +102,7 @@ function render(){
  camera.updateMatrixWorld()
  const box=new T.Box3()
  objects.forEach((g,j)=>{
-  if(g.visible)box.union(bounds[j].clone().translate(g.position).applyMatrix4(camera.matrixWorldInverse))
+  if(g.visible&&(floor===4||floor===0||j!==0))box.union(bounds[j].clone().translate(g.position).applyMatrix4(camera.matrixWorldInverse))
  })
  const size=box.getSize(new T.Vector3()),mid=box.getCenter(new T.Vector3())
  const units=Math.max(size.x/((floor===4?.985:.97)*w),size.y/(.95*h))/zoom
