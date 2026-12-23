@@ -28,7 +28,11 @@ measure.font='bold 36px Georgia'
 function slice(label,i,n){
  const angle=seatAngle(i,n)
  const color=n%2&&i===n-1?'#096046':i%2?'#151d1d':'#a51e24'
- const field=n===1?circle(246,color):`<path d="${sector(246,360/n)}" fill="${color}" stroke="#dcad5b" stroke-width="2"/>`
+ if(n===1){
+  const size=Math.min(40,36*350/measure.measureText(label).width)
+  return circle(246,color)+'<text y="-133" font-size="'+size+'">'+label+'</text>'
+ }
+ const field=`<path d="${sector(246,360/n)}" fill="${color}" stroke="#dcad5b" stroke-width="2"/>`
  const size=Math.min(36,390/n,36*159/measure.measureText(label).width)
  const flip=angle<=180
  return `<g transform="rotate(${angle})">${field}<text transform="translate(0 -232) rotate(${flip?-90:90})" text-anchor="${flip?'end':'start'}" dominant-baseline="central" font-size="${size}">${label}</text></g>`

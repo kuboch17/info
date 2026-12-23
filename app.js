@@ -1,4 +1,4 @@
-import { paint, spin, seatAngle } from './wheel.js?v=3'
+import { paint, spin, seatAngle } from './wheel.js?v=5'
 
 const endpoint='https://udduchhkepnpqkktpvmd.supabase.co/rest/v1/rpc/roulette'
 const apikey='sb_publishable_8A93y0E7hiDPm4NtLO6PKw_pVW4Il5a'
@@ -105,7 +105,7 @@ function form(){
 const shuffleMs=4300, totalMs=shuffleMs+6200
 function position(angle,r){
  const rad=angle*Math.PI/180
- return {left:(50+r*Math.sin(rad))+'%',top:(50-r*Math.cos(rad))+'%'}
+ return {left:'clamp(8.5%, '+(50+r*Math.sin(rad))+'%, 91.5%)',top:(50-r*Math.cos(rad))+'%'}
 }
 function arrange(players,seats,labels,elapsed,playing){
  const container=$('#seats')
@@ -114,7 +114,7 @@ function arrange(players,seats,labels,elapsed,playing){
  seats.forEach((player,slot)=>{
   const chair=document.createElement('div')
   chair.className='seat'
-  const angle=seatAngle(slot,n),radius=n>14&&slot%2?49:44
+  const angle=seatAngle(slot,n),radius=n===1?52:n>14&&slot%2?50:47
   Object.assign(chair.style,position(angle,radius))
   const caption=document.createElement('span')
   caption.textContent=players[player].name
@@ -138,6 +138,7 @@ function render(){
  const me=a.findIndex(p=>p.id===uid)
  $('#count span').textContent=a.length
  $('#table').classList.toggle('busy',!!a.length)
+ $('#table').classList.toggle('solo',a.length===1)
  $('#table').classList.toggle('full',a.length>14)
  const t=result?Math.max(0,now()-start):0
  const playing=result&&t<totalMs
