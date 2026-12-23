@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f26">
 <link rel="icon" href="data:,"><title>Silvester ’26</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
 <symbol id="chair" viewBox="0 0 24 24"><path d="M5 11V6q0-3 3-3h8q3 0 3 3v5M5 17v4m14-4v4M3 11q9-2 18 0v5H3z"/></symbol>
@@ -13,7 +13,10 @@
 <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></symbol>
 </svg>
 <header><div class="brand"><svg viewBox="0 0 36 40"><path fill="currentColor" d="M18 0C14 9 1 13 1 23a9 9 0 0 0 15 7q-1 6-6 8h16q-5-2-6-8a9 9 0 0 0 15-7C35 13 22 9 18 0"/><path fill="#07382c" d="M18 10q0 10 8 11-8 1-8 10-1-9-8-10 7-1 8-11"/></svg>Silvester <i>’26</i></div>
-<nav><button id="count" aria-label="Počet miest"><svg><use href="#chair"/></svg><span>0</span></button><button id="log"><svg><use href="#clock"/></svg>História</button><button id="admin" aria-label="Správca"><svg><use href="#lock"/></svg></button></nav></header>
+<nav class="pages" aria-label="Stránky">
+<a href="./" aria-label="Ruleta" title="Ruleta" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22M5 5l2.4 2.4m9.2 9.2L19 19M5 19l2.4-2.4M16.6 7.4L19 5M9 12h6m-3-3v6"/></svg></a>
+<a href="dom.html" aria-label="Dom" title="Dom"><svg viewBox="0 0 24 24"><path d="m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9"/></svg></a>
+</nav><nav class="tools"><button id="count" aria-label="Počet miest"><svg><use href="#chair"/></svg><span>0</span></button><button id="log" aria-label="História"><svg><use href="#clock"/></svg><span>História</span></button><button id="admin" aria-label="Správca"><svg><use href="#lock"/></svg></button></nav></header>
 <main><div id="table"><div id="wheel"></div><div id="seats"></div></div>
 <section>
 <div id="panel"></div>

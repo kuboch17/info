@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="sk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#062f26">
+<link rel="icon" href="data:,"><title>Dom · Silvester ’26</title>
+<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="dom.css">
+<body class="house">
+<header><div class="brand"><svg viewBox="0 0 36 40"><path fill="currentColor" d="M18 0C14 9 1 13 1 23a9 9 0 0 0 15 7q-1 6-6 8h16q-5-2-6-8a9 9 0 0 0 15-7C35 13 22 9 18 0"/><path fill="#07382c" d="M18 10q0 10 8 11-8 1-8 10-1-9-8-10 7-1 8-11"/></svg>Silvester <i>’26</i></div>
+<nav class="pages" aria-label="Stránky">
+<a href="./" aria-label="Ruleta" title="Ruleta"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22M5 5l2.4 2.4m9.2 9.2L19 19M5 19l2.4-2.4M16.6 7.4L19 5M9 12h6m-3-3v6"/></svg></a>
+<a href="dom.html" aria-label="Dom" title="Dom" aria-current="page"><svg viewBox="0 0 24 24"><path d="m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9"/></svg></a>
+</nav><button id="reset" aria-label="Pôvodný pohľad" title="Pôvodný pohľad"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg></button></header>
+<div id="viewer" aria-label="3D model domu">
+<div id="labels"></div>
+<div id="notice" role="status">Načítavam…</div>
+</div>
+<footer>
+<div class="controls">
+<button id="minus" aria-label="Oddialiť">−</button>
+<button id="plan" aria-label="Pohľad zhora"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 11h10V3m0 8v5m4-5h4M8 16v5"/></svg></button>
+<button id="names" aria-label="Názvy miestností" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+<button id="plus" aria-label="Priblížiť">+</button>
+</div>
+<nav id="levels" aria-label="Podlažia">
+<button data-floor="4">Dom</button><button data-floor="0">Pivnica</button><button data-floor="1">1. <span>posch.</span></button><button data-floor="2">2. <span>posch.</span></button><button data-floor="3">3. <span>posch.</span></button>
+</nav>
+</footer>
+<script type="module" src="dom.js"></script>
+</body></html>

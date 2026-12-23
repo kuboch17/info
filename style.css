@@ -85,3 +85,27 @@ input,.primary{height:51px}.seat{font-size:11px}.seat:before{width:22px;height:1
 }
 .solo .seat span,.solo .seat small{background:transparent}
 main:has(.solo){padding-top:48px}
+header{position:relative}
+.pages{position:absolute;left:50%;transform:translateX(-50%);border-radius:24px;padding:2px;background:#011d1880;border:1px solid var(--edge)}
+.pages a,.house #reset{display:grid;place-items:center;width:48px;height:44px;border-radius:22px;color:var(--gold)}
+.pages a:hover{background:#ffffff14}
+.pages a[aria-current]{background:var(--gold);color:#082e24}
+.pages svg,.house button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:900px){
+ #log span{display:none}#log svg{display:block}#log{margin:0}
+ #count:after{display:none}
+ .pages a{width:44px}
+ .tools button{padding:0 3px}
+}
+@media(max-width:510px){
+ .brand{font-size:17px}.brand svg{height:20px;margin-right:4px}
+ header{width:96%}
+ .tools #admin{display:flex}
+ .pages{position:static;transform:none}
+ .tools{justify-content:flex-end}
+ .tools button{padding:0;min-width:40px}
+ .tools #count{gap:2px}
+}
+@media(max-width:335px){.brand svg{display:none}.tools{min-width:0}}
+
+@media(max-width:365px){.brand svg{display:none}.brand{font-size:16px}.tools button{min-width:37px}.pages a{width:42px}}
